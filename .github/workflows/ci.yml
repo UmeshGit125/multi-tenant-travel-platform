@@ -1,0 +1,110 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+
+env:
+  DATABASE_URL: postgresql://app_user:app_pass@localhost:5432/wl
+  DATABASE_ADMIN_URL: postgresql://admin_user:admin_pass@localhost:5432/wl
+  DATABASE_SUPERUSER_URL: postgresql://postgres:postgres@localhost:5432/wl   # migrations + RLS fixtures (roles are created by migration 0002)
+  RLS_SETUP_URL: postgresql://postgres:postgres@localhost:5432/wl
+  REDIS_URL: redis://localhost:6379
+  S3_ENDPOINT: http://localhost:9000
+  S3_ACCESS_KEY: minio
+  S3_SECRET_KEY: minio12345
+  FULL_RESET: "1"
+  TENANT_HEADER_SECRET: ci-secret
+  AUTH_SECRET: ci-secret
+  ADMIN_API_KEY: ci-admin-key
+  PLATFORM_ROOT_DOMAIN: platform.localtest.me
+  VERCEL_MODE: mock
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}   # CI-4 remote caching
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+
+jobs:
+  static:
+    name: typecheck / lint / unit / rules-sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/sync-rules.mjs --check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm exec eslint .
+      - run: pnpm exec vitest run --project unit
+
+  rls:
+    name: RLS isolation suite (P0 gate)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: wl }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @wl/db migrate
+      - run: pnpm test:rls
+        # fails the job (and, with branch protection, blocks merge) on any cross-tenant row
+
+  build:
+    runs-on: ubuntu-latest
+    needs: static
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+  integration-e2e:
+    name: integration + e2e
+    runs-on: ubuntu-latest
+    needs: [static, rls]
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: wl }
+        ports: ["5432:5432"]
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+      minio:
+        image: bitnami/minio:latest
+        env: { MINIO_ROOT_USER: minio, MINIO_ROOT_PASSWORD: minio12345 }
+        ports: ["9000:9000"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @wl/db migrate
+      - run: pnpm exec vitest run --project integration
+        env: { CDN_BASE_URL: "http://localhost:9000/wl-assets" }
+      - run: pnpm --filter e2e exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+        env: { CDN_BASE_URL: "http://localhost:9000/wl-assets" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: playwright-report, path: e2e/playwright-report }

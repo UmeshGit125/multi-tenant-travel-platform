@@ -1,0 +1,33 @@
+{
+  "name": "@wl/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "prisma generate --schema prisma/schema.prisma >/dev/null && tsc --noEmit",
+    "lint": "echo ok",
+    "postinstall": "prisma generate --schema prisma/schema.prisma",
+    "generate": "prisma generate --schema prisma/schema.prisma",
+    "migrate": "tsx scripts/migrate.ts",
+    "reset": "tsx scripts/reset.ts",
+    "seed": "tsx scripts/seed.ts",
+    "test": "echo \"tests live in test/*.test.ts (run via test:rls)\"",
+    "test:rls": "vitest run test --passWithNoTests"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.0.0",
+    "bcryptjs": "^2.4.3",
+    "ioredis": "^5.4.1",
+    "@wl/config": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.0.0",
+    "pg": "^8.13.0",
+    "prisma": "^6.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

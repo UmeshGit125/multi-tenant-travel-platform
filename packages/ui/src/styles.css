@@ -1,0 +1,72 @@
+/* @wl/ui — reads CSS variables only. Tokens are injected per tenant at render time. */
+:root{--color-muted:color-mix(in srgb,var(--color-text) 78%,var(--color-bg));--color-danger:red;--color-success:green;--color-warning:darkgoldenrod;
+  --color-primary:#0b5fff;--color-secondary:#1f2937;--color-accent:#f59e0b;--color-bg:#ffffff;--color-text:#111827;
+  --font-body:system-ui,sans-serif;--font-heading:system-ui,sans-serif;--radius:8px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);line-height:1.6;font-size:1rem}
+h1,h2,h3,h4{font-family:var(--font-heading);line-height:1.15;letter-spacing:-0.01em;margin:0 0 .5em}
+h1{font-size:clamp(2.2rem,5vw,3.8rem)}h2{font-size:clamp(1.5rem,3vw,2.1rem)}h3{font-size:1.2rem}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--color-primary);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--color-accent);outline-offset:2px}
+.wl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wl-skip{position:absolute;left:-999px;top:0;background:var(--color-bg);color:var(--color-text);padding:.75rem 1rem;z-index:100}
+.wl-skip:focus{left:.5rem;top:.5rem}
+.wl-container{width:min(1120px,100% - 2rem);margin-inline:auto}
+.wl-muted{color:var(--color-muted)}
+/* header / nav */
+.wl-header{border-bottom:1px solid color-mix(in srgb,var(--color-text) 14%,var(--color-bg));background:var(--color-bg)}
+.wl-header__inner{display:flex;align-items:center;gap:1.5rem;min-height:4rem;flex-wrap:wrap;padding-block:.5rem}
+.wl-brand{display:flex;align-items:center;gap:.6rem;font-family:var(--font-heading);font-weight:700;font-size:1.25rem;color:var(--color-text);text-decoration:none}
+.wl-brand img{height:2.25rem;width:auto;display:block}
+.wl-nav{display:flex;gap:.25rem;flex-wrap:wrap;margin-inline-start:auto;align-items:center}
+.wl-nav a{padding:.5rem .8rem;border-radius:var(--radius);color:var(--color-text);text-decoration:none;font-weight:500}
+.wl-nav a:hover{background:color-mix(in srgb,var(--color-primary) 12%,var(--color-bg))}
+.wl-nav a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--color-primary)}
+.wl-footer{margin-top:4rem;padding:2rem 0;background:var(--color-bg);color:var(--color-text);border-top:6px solid var(--color-secondary)}
+.wl-footer a{color:var(--color-text)}
+/* buttons */
+.wl-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:.6rem 1.2rem;border-radius:var(--radius);border:2px solid var(--color-primary);background:var(--color-primary);color:var(--color-bg);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.wl-btn:hover{filter:brightness(1.08)}
+.wl-btn[disabled],.wl-btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.wl-btn--secondary{background:transparent;color:var(--color-primary)}
+.wl-btn--danger{background:transparent;border-color:currentColor;color:var(--color-danger)}
+.wl-btn--sm{min-height:2.25rem;padding:.3rem .8rem;font-size:.9rem}
+/* forms */
+.wl-field{display:grid;gap:.35rem;margin-bottom:1rem}
+.wl-field label,.wl-label{font-weight:600}
+.wl-input,.wl-select,.wl-textarea{width:100%;min-height:2.75rem;padding:.55rem .75rem;border:1.5px solid color-mix(in srgb,var(--color-text) 55%,var(--color-bg));border-radius:var(--radius);background:var(--color-bg);color:var(--color-text);font:inherit}
+.wl-textarea{min-height:7rem}
+.wl-input[type=color]{padding:.15rem;width:4rem}
+.wl-input[aria-invalid="true"]{border-color:var(--color-danger);border-width:2px}
+.wl-hint{font-size:.875rem}
+.wl-error-text{color:var(--color-danger);font-size:.875rem;font-weight:600}
+.wl-check{display:flex;align-items:center;gap:.6rem;min-height:2.75rem}
+.wl-check input{width:1.25rem;height:1.25rem;accent-color:var(--color-primary)}
+/* alerts */
+.wl-alert{padding:.8rem 1rem;border-radius:var(--radius);border:1.5px solid;margin-bottom:1rem;background:var(--color-bg)}
+.wl-alert--error{border-color:var(--color-danger);color:var(--color-danger)}
+.wl-alert--success{border-color:var(--color-success);color:var(--color-success)}
+.wl-alert--warning{border-color:var(--color-warning);color:var(--color-warning)}
+.wl-alert--info{border-color:var(--color-primary);color:var(--color-text)}
+/* cards & misc */
+.wl-card{border:1px solid color-mix(in srgb,var(--color-text) 16%,var(--color-bg));border-radius:var(--radius);padding:1.25rem;background:var(--color-bg)}
+.wl-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+.wl-stack>*+*{margin-top:1rem}
+.wl-row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+.wl-badge{display:inline-block;padding:.1rem .6rem;border-radius:999px;font-size:.8rem;font-weight:700;border:1.5px solid currentColor}
+.wl-badge--ok{color:var(--color-success)}.wl-badge--warn{color:var(--color-warning)}.wl-badge--bad{color:var(--color-danger)}.wl-badge--neutral{color:var(--color-text)}
+.wl-table-wrap{overflow-x:auto}
+.wl-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.wl-table th,.wl-table td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid color-mix(in srgb,var(--color-text) 14%,var(--color-bg));vertical-align:top}
+.wl-table th{font-weight:700}
+.wl-skeleton{display:block;height:1rem;border-radius:var(--radius);background:color-mix(in srgb,var(--color-text) 12%,var(--color-bg));animation:wl-pulse 1.4s ease-in-out infinite}
+@keyframes wl-pulse{50%{opacity:.45}}
+.wl-empty{text-align:center;padding:2.5rem 1rem;border:1.5px dashed color-mix(in srgb,var(--color-text) 30%,var(--color-bg));border-radius:var(--radius)}
+.wl-tabs{display:flex;gap:.25rem;border-bottom:2px solid color-mix(in srgb,var(--color-text) 14%,var(--color-bg));margin-bottom:1.25rem;flex-wrap:wrap}
+.wl-tabs button{background:none;border:0;padding:.7rem 1rem;font:inherit;font-weight:600;color:var(--color-text);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.wl-tabs button[aria-selected="true"]{border-bottom-color:var(--color-primary);color:var(--color-primary)}
+code,.wl-code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:color-mix(in srgb,var(--color-text) 8%,var(--color-bg));padding:.1em .35em;border-radius:4px;word-break:break-all}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
