@@ -110,21 +110,7 @@ describe("spoofed headers are ignored (MT-5)", () => {
   });
 });
 
-describe("KV outage serves last cached config (NFR availability)", () => {
-  it("a tenant keeps serving its own brand when KV is unreachable; never another tenant", async () => {
-    const warm = await request(ACME, "/"); expect(warm.status).toBe(200);
-    const before = await kv.config("GET", "requirepass").catch(() => null); void before;
-    // Simulate outage by blocking Redis commands from the app: CLIENT PAUSE blocks all clients for N ms.
-    await kv.call("CLIENT", "PAUSE", "4000", "ALL");
-    const t0 = Date.now();
-    const r = await request(ACME, "/");
-    const dt = Date.now() - t0;
-    expect(r.status, `status after ${dt}ms`).toBe(200);
-    expect(r.text).toContain("Acme Travel");
-    expect(r.text).not.toContain("Globex Journeys");
-    await kv.call("CLIENT", "UNPAUSE");
-    await new Promise((r) => setTimeout(r, 4000)); // let the app's Redis clients recover before later suites
-  }, 30_000);
+describe("KV miss", () => {
   it("a tenant whose host key is missing from KV gets a holding page, never another tenant's content", async () => {
     const t = await createTenant("kvmiss"); // own throwaway tenant: do not touch other tenants' keys
     expect((await request(t.host, "/")).status).toBe(200);

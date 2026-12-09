@@ -37,6 +37,16 @@ export default defineWorkspace([
       {
         resolve: { alias },
         test: {
+          name: "outage",
+          include: ["tests/outage/**/*.test.ts"],
+          environment: "node",
+          testTimeout: 30_000,
+          fileParallelism: false,
+        },
+      },
+      {
+        resolve: { alias },
+        test: {
           name: "rls",
           include: ["packages/db/test/**/*.test.ts"],
           environment: "node",

@@ -116,3 +116,27 @@ test.describe("sessions are host-scoped", () => {
     await expect(page.getByTestId("login-error")).toBeVisible();
   });
 });
+
+test("magic link: request in the UI, read the link from the dev outbox, land signed in", async ({ page, request }) => {
+  await page.goto(`${ACME}/login`);
+  await page.getByTestId("tab-magic").click();
+  await page.getByTestId("login-email").fill("agent@acme.test");
+  await page.getByTestId("login-submit").click();
+  await expect(page.getByTestId("magic-sent")).toBeVisible();
+  let link = "";
+  await expect.poll(async () => {
+    const r = await request.get(`${ACME}/api/dev/outbox`, { headers: { authorization: `Bearer ${process.env.ADMIN_API_KEY ?? "dev-admin-key"}` } });
+    const mails = ((await r.json()).mails ?? []) as { kind: string; to: string; text: string }[];
+    const m = mails.find((x) => x.kind === "magic_link" && x.to === "agent@acme.test");
+    link = m ? (/https?:\/\/\S+/.exec(m.text)?.[0] ?? "") : "";
+    return link;
+  }, { timeout: 15_000 }).not.toBe("");
+  await page.goto(link);
+  await page.waitForURL(`${ACME}/account`, { timeout: 30_000 });
+  await expect(page.getByTestId("profile-email")).toHaveText("agent@acme.test");
+  await expect(page.getByTestId("profile-role")).toHaveText("agent");
+  // single use
+  await page.context().clearCookies();
+  await page.goto(link);
+  await expect(page).not.toHaveURL(`${ACME}/account`);
+});
