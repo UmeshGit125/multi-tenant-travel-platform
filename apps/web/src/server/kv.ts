@@ -7,7 +7,7 @@ const g = globalThis as unknown as { __wlRedis?: Redis };
 /** Node-only Redis client (local Redis / any Redis URL). Edge code uses edge/resolve.ts instead. */
 export function redis(): Redis {
   if (!g.__wlRedis) {
-    g.__wlRedis = new Redis(env.redisUrl, { maxRetriesPerRequest: 2, connectTimeout: 2000, commandTimeout: 3000,
+    g.__wlRedis = new Redis(env.redisUrl, { maxRetriesPerRequest: 2, connectTimeout: 2000, commandTimeout: Number(process.env.KV_COMMAND_TIMEOUT_MS ?? (env.isProd ? 3000 : 5500)),
       retryStrategy: (n) => Math.min(n * 100, 1000), reconnectOnError: () => true });
     g.__wlRedis.on("error", () => { /* surfaced per-command; avoid unhandled 'error' events */ });
   }

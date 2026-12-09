@@ -1,5 +1,5 @@
 /* @wl/ui — reads CSS variables only. Tokens are injected per tenant at render time. */
-:root{--color-muted:color-mix(in srgb,var(--color-text) 78%,var(--color-bg));--color-danger:red;--color-success:green;--color-warning:darkgoldenrod;
+:root{--color-muted:color-mix(in srgb,var(--color-text) 78%,var(--color-bg));--color-danger:firebrick;--color-success:darkgreen;--color-warning:saddlebrown;
   --color-primary:#0b5fff;--color-secondary:#1f2937;--color-accent:#f59e0b;--color-bg:#ffffff;--color-text:#111827;
   --font-body:system-ui,sans-serif;--font-heading:system-ui,sans-serif;--radius:8px;
 }
