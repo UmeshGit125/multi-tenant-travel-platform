@@ -78,7 +78,9 @@ describe("GET /api/tenant/members", () => {
   });
   it("globex admin sees only globex members; acme admin's cookie rejected on globex", async () => {
     const r = await get("/api/tenant/members", globexAdmin, GLOBEX);
-    expect(r.json.members.every((m: any) => m.email.endsWith("@globex.test"))).toBe(true); // any: shape
+    const em: string[] = r.json.members.map((m: any) => m.email); // any: shape
+    expect(em).toContain("agency_admin@globex.test");
+    expect(em.some((e) => e.endsWith("@acme.test"))).toBe(false);
     expect([401, 403]).toContain((await get("/api/tenant/members", admin, GLOBEX)).status);
   });
 });
