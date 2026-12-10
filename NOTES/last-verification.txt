@@ -1,0 +1,7 @@
+=== RUN 1 13:24:34
+unit:       Tests  193 passed (193)
+rls:       Tests  78 passed (78)
+passed 168 failed 0 total 168
+outage: passed 2 failed 0
+e2e:   67 passed (2.0m)
+DONE
