@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import type { TenantConfig } from "@wl/config";
-import { Container, Alert } from "@wl/ui";
+import { Container, PageHeader, Alert } from "@wl/ui";
 import { AgencyDashboard } from "@/components/AgencyDashboard";
 import { getSessionInfo, getTenantCtx, serverApi } from "@/lib/tenant-data";
 
@@ -13,7 +13,7 @@ export default async function Agency() {
   if (!s) redirect("/login");
   // Server-side role gate. The API enforces the same rules independently.
   if (s.role !== "agency_admin" && s.role !== "agent") {
-    return <Container style={{ paddingBlock: "3rem" }}><h1>Not allowed</h1><Alert tone="error" data-testid="forbidden">Your account doesn't have access to the agency dashboard.</Alert></Container>;
+    return <Container className="wl-page"><h1>Not allowed</h1><Alert tone="error" data-testid="forbidden">Your account doesn't have access to the agency dashboard.</Alert></Container>;
   }
   let config = ctx.config;
   if (s.role === "agency_admin") {
@@ -21,9 +21,9 @@ export default async function Agency() {
     if (r.ok && r.data) config = (r.data.config ?? (r.data as TenantConfig));
   }
   return (
-    <Container style={{ paddingBlock: "2rem" }}>
-      <h1>{s.role === "agent" ? "Bookings" : "Agency dashboard"}</h1>
-      <AgencyDashboard initial={config} role={s.role} />
-    </Container>
+    <>
+      <PageHeader title={s.role === "agent" ? "Bookings" : "Agency dashboard"} description={s.role === "agent" ? "Bookings made on this site." : "Manage your brand, markup, modules, team and bookings."} />
+      <Container className="wl-page"><AgencyDashboard initial={config} role={s.role} /></Container>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { TenantConfig } from "@wl/config";
-import { planFonts } from "@/lib/theme";
+import { planFonts, derivedTokens } from "@/lib/theme";
 
 /** Live preview: re-declares the token variables on a scoped wrapper. */
 export function BrandPreview({ brand }: { brand: TenantConfig["brand"] }) {
@@ -8,7 +8,7 @@ export function BrandPreview({ brand }: { brand: TenantConfig["brand"] }) {
   const c = brand.colors;
   const vars = {
     "--color-primary": c.primary, "--color-secondary": c.secondary, "--color-accent": c.accent, "--color-bg": c.bg, "--color-text": c.text,
-    "--font-body": f.bodyStack, "--font-heading": f.headingStack, "--radius": brand.radius,
+    "--font-body": f.bodyStack, "--font-heading": f.headingStack, "--radius": brand.radius, ...derivedTokens(c),
     background: "var(--color-bg)", color: "var(--color-text)", fontFamily: "var(--font-body)", border: "1px solid var(--color-text)", borderRadius: "var(--radius)", overflow: "hidden",
   } as CSSProperties;
   return (
@@ -22,10 +22,10 @@ export function BrandPreview({ brand }: { brand: TenantConfig["brand"] }) {
       <div style={{ padding: "1.25rem 1rem" }}>
         <h3 style={{ fontFamily: "var(--font-heading)", fontSize: "1.5rem", margin: "0 0 .5rem" }}>Your next trip starts here</h3>
         <p style={{ margin: "0 0 1rem" }}>Body text in the chosen body font, <a href="#preview" style={{ color: "var(--color-primary)" }} onClick={(e) => e.preventDefault()}>with a link</a>.</p>
-        <span style={{ display: "inline-block", background: "var(--color-primary)", color: "var(--color-bg)", padding: ".5rem 1rem", borderRadius: "var(--radius)", fontWeight: 600 }}>Book now</span>{" "}
+        <span style={{ display: "inline-block", background: "var(--color-primary)", color: "var(--color-on-primary)", padding: ".5rem 1rem", borderRadius: "var(--radius)", fontWeight: 600 }}>Book now</span>{" "}
         <span style={{ display: "inline-block", borderBottom: "4px solid var(--color-accent)", padding: ".5rem .25rem" }}>Accent</span>
       </div>
-      <div style={{ background: "var(--color-secondary)", color: "var(--color-bg)", padding: ".5rem 1rem", fontSize: ".85rem" }}>Footer</div>
+      <div style={{ borderTop: "4px solid var(--color-secondary)", color: "var(--color-text)", padding: ".5rem 1rem", fontSize: ".85rem" }}>Footer</div>
     </div>
   );
 }

@@ -51,10 +51,21 @@ export default async function TenantLayout({ children }: { children: ReactNode }
       <SiteHeader name={config.brand.name} logoUrl={config.brand.logoUrl} items={items} />
       <main id="main" tabIndex={-1}>{children}</main>
       <SiteFooter>
-        <div className="wl-row" style={{ justifyContent: "space-between" }}>
-          <span data-testid="footer-brand">&copy; {new Date().getFullYear()} {config.brand.name}</span>
-          <span className="wl-row"><a href="/terms" data-testid="footer-terms">Terms</a><a href="/privacy" data-testid="footer-privacy">Privacy</a></span>
+        <div className="wl-footer__grid">
+          <div>
+            <p className="wl-footer__title">{config.brand.name}</p>
+            <p className="wl-muted" style={{ margin: 0 }}>{config.seo.description || "Travel services are coming soon."}</p>
+          </div>
+          <nav aria-label="Explore">
+            <p className="wl-footer__title">Explore</p>
+            <ul>{items.filter((n) => n.testId !== "nav-agency").map((n) => <li key={n.href}><a href={n.href}>{n.label}</a></li>)}</ul>
+          </nav>
+          <nav aria-label="Legal">
+            <p className="wl-footer__title">Legal</p>
+            <ul><li><a href="/terms" data-testid="footer-terms">Terms</a></li><li><a href="/privacy" data-testid="footer-privacy">Privacy</a></li></ul>
+          </nav>
         </div>
+        <div className="wl-footer__base"><span data-testid="footer-brand">&copy; {new Date().getFullYear()} {config.brand.name}</span></div>
       </SiteFooter>
     </div>
   );

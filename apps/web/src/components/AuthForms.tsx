@@ -44,7 +44,7 @@ export function LoginForm({ sent: sentInit = false }: { sent?: boolean }) {
         {sent && <Alert tone="success" data-testid="magic-sent">Check your email. We sent a sign-in link{email ? ` to ${email}` : ""}. It expires soon.</Alert>}
         <Field id="login-email" label="Email" error={fe.email}><Input name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} data-testid="login-email" /></Field>
         {mode === "password" && <Field id="login-password" label="Password" error={fe.password}><Input name="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} data-testid="login-password" /></Field>}
-        <Button type="submit" disabled={busy} data-testid="login-submit">{busy ? "Signing in..." : mode === "password" ? "Sign in" : "Send sign-in link"}</Button>
+        <Button type="submit" block disabled={busy} data-testid="login-submit">{busy ? "Signing in..." : mode === "password" ? "Sign in" : "Send sign-in link"}</Button>
       </form>
     </div>
   );
@@ -77,7 +77,7 @@ export function SignupForm() {
       <Field id="su-name" label="Full name" error={fe.name}><Input name="name" autoComplete="name" value={v.name} onChange={set("name")} data-testid="signup-name" /></Field>
       <Field id="su-email" label="Email" error={fe.email}><Input name="email" type="email" autoComplete="email" required value={v.email} onChange={set("email")} data-testid="signup-email" /></Field>
       <Field id="su-password" label="Password" hint="At least 8 characters." error={fe.password}><Input name="password" type="password" autoComplete="new-password" required value={v.password} onChange={set("password")} data-testid="signup-password" /></Field>
-      <Button type="submit" disabled={busy} data-testid="signup-submit">{busy ? "Creating account..." : "Create account"}</Button>
+      <Button type="submit" block disabled={busy} data-testid="signup-submit">{busy ? "Creating account..." : "Create account"}</Button>
     </form>
   );
 }
@@ -106,7 +106,7 @@ export function AcceptInviteForm({ token }: { token: string }) {
       {err && <Alert tone="error" data-testid="invite-error">{err}</Alert>}
       <Field id="ai-name" label="Full name"><Input value={v.name} autoComplete="name" onChange={(e) => setV({ ...v, name: e.target.value })} data-testid="invite-name" /></Field>
       <Field id="ai-pw" label="Choose a password" hint="At least 8 characters."><Input type="password" autoComplete="new-password" value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} data-testid="invite-password" /></Field>
-      <Button type="submit" disabled={busy} data-testid="invite-accept-submit">{busy ? "Saving..." : "Create my account"}</Button>
+      <Button type="submit" block disabled={busy} data-testid="invite-accept-submit">{busy ? "Saving..." : "Create my account"}</Button>
     </form>
   );
 }
