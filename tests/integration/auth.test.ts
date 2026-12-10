@@ -1,6 +1,6 @@
 // AU-1..5: login, signup, invites, accept-invite, rate limit, host-scoped sessions, role isolation.
 import { describe, it, expect, beforeAll } from "vitest";
-import { request, login, loginOk, ACME, GLOBEX, PASSWORD, uniq, redis, asAdmin, createTenant } from "./helpers";
+import { request, login, loginOk, ACME, GLOBEX, PASSWORD, uniq, redis, asAdmin, createTenant, inviteTokenFor } from "./helpers";
 
 describe("login (Auth.js credentials)", () => {
   it("valid credentials set a host-only wl_session cookie (no Domain attr, HttpOnly, SameSite)", async () => {
@@ -120,8 +120,8 @@ describe("invites + accept-invite (AU-3)", () => {
     const email = `${uniq("ag")}@example.test`;
     const inv = await request(ACME, "/api/tenant/invites", { cookie: admin, json: { email, role: "agent" } });
     expect(inv.status).toBe(201);
-    const token = inv.json.inviteToken ?? inv.json.token;
-    expect(token).toBeTruthy();
+    expect(JSON.stringify(inv.json)).not.toMatch(/token/i); // P0-5: tokens go by email only
+    const token = await inviteTokenFor(email);
     const acc = await request(ACME, "/api/auth/accept-invite", { json: { token, password: "Sup3rSecret!pw", name: "New Agent" } });
     expect([200, 201]).toContain(acc.status);
     const cookie = await loginOk(ACME, email, "Sup3rSecret!pw");
@@ -129,8 +129,9 @@ describe("invites + accept-invite (AU-3)", () => {
     expect([404, 409, 410, 422]).toContain((await request(ACME, "/api/auth/accept-invite", { json: { token, password: "Sup3rSecret!pw" } })).status);
   });
   it("invite for tenant A cannot be accepted on tenant B's host", async () => {
-    const inv = await request(ACME, "/api/tenant/invites", { cookie: admin, json: { email: `${uniq("x")}@example.test`, role: "agent" } });
-    const token = inv.json.inviteToken ?? inv.json.token;
+    const email = `${uniq("x")}@example.test`;
+    await request(ACME, "/api/tenant/invites", { cookie: admin, json: { email, role: "agent" } });
+    const token = await inviteTokenFor(email);
     const r = await request(GLOBEX, "/api/auth/accept-invite", { json: { token, password: "Sup3rSecret!pw" } });
     expect([403, 404, 410, 422]).toContain(r.status);
   });

@@ -27,7 +27,7 @@ export const POST = handle(async (req) => {
   const cfg = await getTenantConfig(tenantId);
   const url = `${originOfRequest(req)}/accept-invite?token=${inv.token}`;
   await sendMail(inviteEmail(brandFor(cfg, host), input.email, url, input.role, tenantId));
-  return json({ invite: { id: inv.inviteId, email: input.email.toLowerCase(), role: input.role, expiresAt: inv.expiresAt }, inviteToken: inv.token }, 201);
+  return json({ invite: { id: inv.inviteId, email: input.email.toLowerCase(), role: input.role, expiresAt: inv.expiresAt } }, 201);
 });
 
 export const GET = handle(async (req) => {

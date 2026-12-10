@@ -79,7 +79,7 @@ export const uniq = (p = "t") => `${p}${Date.now().toString(36)}${Math.random().
 export async function createTenant(slugPrefix = "it") {
   const slug = uniq(slugPrefix).toLowerCase();
   const res = await asAdmin("/api/admin/tenants", { json: { name: `Test ${slug}`, slug, adminEmail: `admin@${slug}.test` } });
-  return { slug, res, host: `${slug}.${ROOT}`, id: res.json?.tenant?.id as string, inviteToken: res.json?.inviteToken as string };
+  return { slug, res, host: `${slug}.${ROOT}`, id: res.json?.tenant?.id as string, adminEmail: `admin@${slug}.test` };
 }
 
 /** Tiny valid PNG of given size (no deps). */
@@ -92,4 +92,16 @@ export function makePng(w: number, h: number): Buffer {
   const raw = Buffer.alloc((w * 3 + 1) * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w * 3; x++) raw[y * (w * 3 + 1) + 1 + x] = (x * 7 + y) & 255;
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
+}
+
+/** Invite tokens are only delivered by email: read the latest invite mail for `to` from the dev outbox. */
+export async function inviteTokenFor(to: string): Promise<string> {
+  for (let i = 0; i < 15; i++) {
+    const r = await asAdmin("/api/dev/outbox");
+    const m = ((r.json?.mails ?? []) as { kind: string; to: string; text: string }[]).find((x) => x.kind === "invite" && x.to === to.toLowerCase());
+    const t = m && /token=([A-Za-z0-9_-]+)/.exec(m.text)?.[1];
+    if (t) return t;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  throw new Error(`no invite mail for ${to}`);
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { contrastRatio, MODULE_KEYS, type TenantConfig, type ModuleKey } from "@wl/config";
-import { Alert, Badge, Button, Checkbox, EmptyState, Field, Input, Select, Skeleton, Table, Tabs } from "@wl/ui";
+import { Alert, Badge, Button, Card, Checkbox, EmptyState, Field, Input, Select, Skeleton, Table, Tabs } from "@wl/ui";
 import { api, errMsg } from "@/lib/api";
 import { BrandPreview } from "./BrandPreview";
 
@@ -30,7 +30,7 @@ export function AgencyDashboard({ initial, role }: { initial: TenantConfig; role
     : [{ id: "bookings", label: "Bookings" }];
 
   const SaveBar = (
-    <div className="wl-row" style={{ marginTop: "1rem" }}>
+    <div className="wl-savebar">
       <Button onClick={saveConfig} disabled={save.busy} data-testid="config-save">{save.busy ? "Saving..." : "Save changes"}</Button>
       {save.ok && <span role="status" data-testid="config-saved">Saved.</span>}
       {save.err && <Alert tone="error" data-testid="config-error" style={{ margin: 0 }}>{save.err}</Alert>}
@@ -44,11 +44,14 @@ export function AgencyDashboard({ initial, role }: { initial: TenantConfig; role
         {tab === "branding" && isAdmin && <Branding cfg={cfg} setCfg={setCfg} />}
         {tab === "markup" && isAdmin && <Markup cfg={cfg} setCfg={setCfg} />}
         {tab === "modules" && isAdmin && (
-          <fieldset style={{ border: 0, padding: 0 }}><legend><h2>Modules</h2></legend>
-            <p className="wl-muted">Turn off a module to hide it from your site's navigation. Its pages will show not found.</p>
+          <fieldset className="wl-fieldset"><legend><h2>Modules</h2></legend>
+            <p className="wl-muted">Turn off a module to hide it from your site's navigation. Its pages will show not found. All modules are coming soon in this phase.</p>
             {MODULE_KEYS.map((k) => (
-              <Checkbox key={k} label={MOD_LABEL[k]} checked={cfg.modules[k]} data-testid={`module-toggle-${k}`}
-                onChange={(e) => setCfg({ ...cfg, modules: { ...cfg.modules, [k]: e.target.checked } })} />
+              <div className="wl-modrow" key={k}>
+                <Checkbox label={MOD_LABEL[k]} checked={cfg.modules[k]} data-testid={`module-toggle-${k}`}
+                  onChange={(e) => setCfg({ ...cfg, modules: { ...cfg.modules, [k]: e.target.checked } })} />
+                <Badge tone={cfg.modules[k] ? "ok" : "neutral"}>{cfg.modules[k] ? "Shown on site" : "Hidden"}</Badge>
+              </div>
             ))}
           </fieldset>
         )}
@@ -81,32 +84,47 @@ function Branding({ cfg, setCfg }: { cfg: TenantConfig; setCfg: (c: TenantConfig
 
   const colorFields = [["primary", "Primary"], ["secondary", "Secondary"], ["accent", "Accent"], ["bg", "Background"], ["text", "Text"]] as const;
   return (
-    <div style={{ display: "grid", gap: "2rem", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,20rem),1fr))" }}>
-      <div>
-        <h2>Branding</h2>
+    <div className="wl-split wl-split--preview">
+      <div className="wl-stack">
+        <Card>
+        <h2>Brand</h2>
         <Field id="b-name" label="Brand name"><Input value={b.name} onChange={(e) => setBrand({ name: e.target.value })} data-testid="brand-name-input" /></Field>
-        <div className="wl-grid">
+        <div className="wl-colors">
           {colorFields.map(([k, label]) => (
             <Field key={k} id={`c-${k}`} label={label}><Input type="color" value={b.colors[k]} onChange={(e) => setColor(k, e.target.value)} data-testid={`color-${k}`} /></Field>
           ))}
         </div>
         {ratio > 0 && ratio < 4.5 && <Alert tone="warning" data-testid="contrast-warning">Text on background has a contrast ratio of {ratio.toFixed(2)}:1. WCAG AA needs 4.5:1, and saving will be rejected.</Alert>}
         {ratio >= 4.5 && <p className="wl-hint wl-muted" data-testid="contrast-ok">Text contrast {ratio.toFixed(1)}:1 meets WCAG AA.</p>}
+        </Card>
+        <Card>
+        <h2>Typography and shape</h2>
+        <div className="wl-formgrid">
         <Field id="f-head" label="Heading font" hint="A Google Fonts family name, such as Fraunces."><Input value={b.fonts.heading} onChange={(e) => setBrand({ fonts: { ...b.fonts, heading: e.target.value } })} data-testid="font-heading" /></Field>
         <Field id="f-body" label="Body font"><Input value={b.fonts.body} onChange={(e) => setBrand({ fonts: { ...b.fonts, body: e.target.value } })} data-testid="font-body" /></Field>
         <Field id="b-radius" label="Corner radius" hint="For example 4px or 1rem."><Input value={b.radius} onChange={(e) => setBrand({ radius: e.target.value })} data-testid="radius" /></Field>
+        </div>
+        </Card>
+        <Card>
+        <h2>Images</h2>
         {upErr && <Alert tone="error" data-testid="upload-error">{upErr}</Alert>}
         {([["logo", "Logo", b.logoUrl], ["favicon", "Favicon", b.faviconUrl], ["hero", "Hero image", b.heroImageUrl]] as const).map(([k, label, url]) => (
           <Field key={k} id={`up-${k}`} label={label} hint={uploading === k ? "Uploading..." : url ? `Current: ${url}` : "PNG, JPEG, WebP or SVG."}>
             <Input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon" onChange={(e) => void upload(k, e.target.files?.[0])} data-testid={`upload-${k}`} />
           </Field>
         ))}
+        </Card>
+        <Card>
+        <h2>Search and sharing</h2>
         <Field id="seo-t" label="Site title"><Input value={cfg.seo.title} onChange={(e) => setCfg({ ...cfg, seo: { ...cfg.seo, title: e.target.value } })} data-testid="seo-title" /></Field>
         <Field id="seo-d" label="Site description"><Input value={cfg.seo.description} onChange={(e) => setCfg({ ...cfg, seo: { ...cfg.seo, description: e.target.value } })} data-testid="seo-description" /></Field>
+        </Card>
       </div>
-      <div style={{ position: "sticky", top: "1rem", alignSelf: "start" }}>
-        <h2>Preview</h2>
-        <BrandPreview brand={b} />
+      <div style={{ position: "sticky", top: "5rem", alignSelf: "start" }}>
+        <Card>
+          <h2>Preview</h2>
+          <BrandPreview brand={b} />
+        </Card>
       </div>
     </div>
   );
@@ -121,7 +139,7 @@ function Markup({ cfg, setCfg }: { cfg: TenantConfig; setCfg: (c: TenantConfig) 
       <p className="wl-muted">Added to the supplier price for each module. Percentage values are percent of the fare.</p>
       {rules.length === 0 && <EmptyState title="No markup rules">Add a rule to earn a margin on bookings.</EmptyState>}
       {rules.map((r, i) => (
-        <div className="wl-row" key={i} data-testid={`markup-row-${i}`} style={{ alignItems: "end", marginBottom: ".75rem" }}>
+        <div className="wl-markup-row" key={i} data-testid={`markup-row-${i}`}>
           <Field id={`m-mod-${i}`} label="Module"><Select value={r.module} onChange={(e) => upd(i, { module: e.target.value as ModuleKey })}>{MODULE_KEYS.map((k) => <option key={k} value={k}>{MOD_LABEL[k]}</option>)}</Select></Field>
           <Field id={`m-type-${i}`} label="Type"><Select value={r.type} onChange={(e) => upd(i, { type: e.target.value as "percentage" | "fixed" })}><option value="percentage">Percentage</option><option value="fixed">Fixed amount</option></Select></Field>
           <Field id={`m-val-${i}`} label={r.type === "percentage" ? "Percent" : "Amount"}><Input type="number" min={0} step="0.01" value={r.value} onChange={(e) => upd(i, { value: Math.max(0, Number(e.target.value)) })} data-testid={`markup-value-${i}`} /></Field>
@@ -148,9 +166,8 @@ function Team() {
   async function invite(e: React.FormEvent) {
     e.preventDefault(); setMsg(null); setErr(null);
     try {
-      const r = await api<{ inviteToken?: string; token?: string }>("/api/tenant/invites", { method: "POST", json: { email, role: "agent" } });
-      const t = r.inviteToken ?? r.token;
-      setMsg(t ? `Invite created for ${email}. Invite link: ${location.origin}/accept-invite?token=${t}` : `Invite sent to ${email}.`);
+      await api("/api/tenant/invites", { method: "POST", json: { email, role: "agent" } });
+      setMsg(`Invite created for ${email}.`);
       setEmail(""); void load();
     } catch (x) { setErr(errMsg(x)); }
   }
@@ -163,10 +180,10 @@ function Team() {
       <h2>Team</h2>
       {err && <Alert tone="error" data-testid="team-error">{err}</Alert>}
       {msg && <Alert tone="success" data-testid="invite-success">{msg}</Alert>}
-      <form onSubmit={invite} className="wl-row" style={{ alignItems: "end" }} data-testid="invite-form">
+      <Card className="wl-card--flat" style={{ marginBottom: "1.5rem" }}><form onSubmit={invite} className="wl-row" style={{ alignItems: "end" }} data-testid="invite-form">
         <Field id="inv-email" label="Agent email"><Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} data-testid="invite-email" /></Field>
         <div className="wl-field"><Button type="submit" data-testid="invite-submit">Invite agent</Button></div>
-      </form>
+      </form></Card>
       {agents === null ? <Skeleton /> : agents.length === 0 ? <EmptyState title="No agents yet">Invite booking staff by email.</EmptyState> : (
         <Table caption="Agents">
           <thead><tr><th>Email</th><th>Name</th><th><span className="wl-sr">Actions</span></th></tr></thead>

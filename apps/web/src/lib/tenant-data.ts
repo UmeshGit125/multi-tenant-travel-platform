@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { TenantConfig } from "@wl/config";
 import { getTenant, getTenantConfig } from "@/server/tenant";
 import { getSession } from "@/server/session";
+import { rawRequestHost, trustsProxyHeaders } from "@/server/edge/sign";
 
 /**
  * Frontend adapter over the backend's server helpers. Kept in one place so the
@@ -15,13 +16,13 @@ export interface TenantCtx {
 
 export async function getHost(): Promise<string> {
   const h = await headers();
-  return (h.get("x-forwarded-host") ?? h.get("host") ?? "localhost").split(",")[0]!.trim();
+  return (rawRequestHost(h) ?? "localhost").split(",")[0]!.trim();
 }
 
 export async function getOrigin(): Promise<string> {
   const h = await headers();
   const host = await getHost();
-  const proto = h.get("x-forwarded-proto") ?? (/^(localhost|127\.|.*localtest\.me)/.test(host) ? "http" : "https");
+  const proto = (trustsProxyHeaders() ? h.get("x-forwarded-proto") : null) ?? (/^(localhost|127\.|.*localtest\.me)/.test(host) ? "http" : "https");
   return `${proto}://${host}`;
 }
 

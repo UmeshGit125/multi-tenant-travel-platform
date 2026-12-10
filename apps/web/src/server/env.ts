@@ -12,7 +12,8 @@ export const env = {
   get tenantHeaderSecret() { return req("TENANT_HEADER_SECRET"); },
   get authSecret() { return req("AUTH_SECRET"); },
   get adminApiKey() { return process.env.ADMIN_API_KEY ?? ""; },
-  get vercelMode() { return opt("VERCEL_MODE", "mock"); },
+  /** Real Vercel in production unless explicitly set; mock only as the local/dev/test default. */
+  get vercelMode() { return opt("VERCEL_MODE", process.env.NODE_ENV === "production" ? "real" : "mock"); },
   get vercelToken() { return process.env.VERCEL_TOKEN ?? ""; },
   get vercelProjectId() { return process.env.VERCEL_PROJECT_ID ?? ""; },
   get vercelTeamId() { return process.env.VERCEL_TEAM_ID ?? ""; },

@@ -40,6 +40,7 @@ export default defineWorkspace([
           name: "outage",
           include: ["tests/outage/**/*.test.ts"],
           environment: "node",
+          globalSetup: ["tests/integration/global-setup.ts"], // starts + warms the app if it is not already up
           testTimeout: 30_000,
           fileParallelism: false,
         },

@@ -8,6 +8,8 @@ export interface MailTransport { send(mail: Mail): Promise<void> }
 /** Dev transport: logs and keeps the last 100 mails in Redis (`mail:outbox`) for tests/dev. */
 export class ConsoleTransport implements MailTransport {
   async send(mail: Mail): Promise<void> {
+    // Mail bodies contain one-time links: never log or keep them in production.
+    if (process.env.NODE_ENV === "production") { console.log(`[mail] ${mail.kind} -> ${mail.to} | ${mail.subject}`); return; }
     console.log(`[mail] ${mail.kind} -> ${mail.to} | ${mail.subject}\n${mail.text}`);
     try {
       await redis().lpush("mail:outbox", JSON.stringify({ ...mail, at: new Date().toISOString() }));

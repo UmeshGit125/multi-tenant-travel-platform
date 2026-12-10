@@ -37,7 +37,7 @@ Source of truth: `Docs/gautam.md` (the PRD). Read it. This file only fixes inter
 ### Admin API (Super Admin only; header `Authorization: Bearer $ADMIN_API_KEY` or super_admin session)
 | Method/Path | Behaviour |
 |---|---|
-| `POST /api/admin/tenants` | OB-1: create tenant + default config + subdomain + first Agency Admin invite. Body `{name, slug, adminEmail}` → 201 `{tenant, subdomain, inviteToken}` |
+| `POST /api/admin/tenants` | OB-1: create tenant + default config + subdomain + first Agency Admin invite. Body `{name, slug, adminEmail}` → 201 `{tenant, subdomain}` (invite token is emailed only, never returned) |
 | `POST /api/admin/tenants/{id}/domains` | body `{domain}` → 201 `{domain, status:"pending_dns", dnsRecords:[{type,name,value}]}` |
 | `GET /api/admin/tenants/{id}/domains` / `GET .../domains/{domain}` | status `pending_dns→verifying→active/failed` |
 | `DELETE /api/admin/tenants/{id}/domains/{domain}` | remove from Vercel client + KV |

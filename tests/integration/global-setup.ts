@@ -23,6 +23,9 @@ export async function setup() {
     const r = spawnSync("pnpm", ["--filter", "@wl/db", "exec", "tsx", ...script], { cwd: root, stdio: "inherit", env: process.env });
     if (r.status !== 0) throw new Error("DB seed/reset failed");
   }
+  // Rate-limit counters (rl:*) persist for up to an hour in the shared dev Redis; a fresh CI run starts without them.
+  { const { default: Redis } = await import("ioredis"); const rd = new Redis(process.env.REDIS_URL ?? "redis://localhost:6380");
+    const keys = await rd.keys("rl:*"); if (keys.length) await rd.del(...keys); await rd.quit(); }
   if (!(await ping())) {
     child = spawn("pnpm", ["--filter", "@wl/web", "exec", "next", "dev", "-p", String(PORT)], { cwd: root, stdio: "ignore", env: { ...process.env, PORT: String(PORT) } });
     const t0 = Date.now();

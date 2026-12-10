@@ -62,7 +62,7 @@ export async function seed(): Promise<void> {
         ...DEFAULT_CONFIG(d.name),
         brand: { ...DEFAULT_CONFIG(d.name).brand, ...d.theme },
         modules: d.modules, markupRules: d.markups,
-        seo: { title: d.name, description: `Book your next trip with ${d.name}` },
+        seo: { title: d.name, description: `${d.name}: travel services are coming soon` },
       });
       const tenant = await db.tenant.upsert({
         where: { slug: d.slug }, update: { name: d.name, status: "active" },

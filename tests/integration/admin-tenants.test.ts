@@ -1,6 +1,6 @@
 // OB-1 + Admin API authn/authz + audit log.   PRD: OB-1, MT-6, AU-2, DB-4
 import { describe, it, expect } from "vitest";
-import { request, asAdmin, ACME, uniq, createTenant, loginOk, ROOT } from "./helpers";
+import { request, asAdmin, ACME, uniq, createTenant, loginOk, ROOT, inviteTokenFor } from "./helpers";
 
 describe("POST /api/admin/tenants (OB-1)", () => {
   it("creates tenant + default config + subdomain + first Agency Admin invite -> 201", async () => {
@@ -10,8 +10,7 @@ describe("POST /api/admin/tenants (OB-1)", () => {
     expect(res.json.tenant).toMatchObject({ slug, name: "OB1 Travel" });
     expect(res.json.tenant.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(res.json.subdomain).toContain(`${slug}.${ROOT}`);
-    expect(typeof res.json.inviteToken).toBe("string");
-    expect(res.json.inviteToken.length).toBeGreaterThan(16);
+    expect(JSON.stringify(res.json)).not.toMatch(/token/i); // P0-5: delivered by email only
   });
   it("new tenant's subdomain serves a branded site immediately (no code change/redeploy)", async () => {
     const t = await createTenant("ob1b");
@@ -46,7 +45,7 @@ describe("POST /api/admin/tenants (OB-1)", () => {
   });
   it("invite token from OB-1 can be accepted by the first Agency Admin", async () => {
     const t = await createTenant("inv1");
-    const r = await request(t.host, "/api/auth/accept-invite", { json: { token: t.inviteToken, password: "Sup3rSecret!pw", name: "First Admin" } });
+    const r = await request(t.host, "/api/auth/accept-invite", { json: { token: await inviteTokenFor(t.adminEmail), password: "Sup3rSecret!pw", name: "First Admin" } });
     expect([200, 201]).toContain(r.status);
     const cookie = await loginOk(t.host, `admin@${t.slug}.test`, "Sup3rSecret!pw");
     const me = await request(t.host, "/api/tenant/config", { cookie });

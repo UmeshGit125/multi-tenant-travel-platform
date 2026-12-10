@@ -12,7 +12,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   // restore the seeded demo state so other suites/e2e see the original theme + modules
-  await patch({ brand: { colors: { primary: "#4f46e5", text: "#111827", bg: "#ffffff" } }, modules: { flights: true, trains: true, planner: false }, seo: { title: "Acme Travel", description: "Book your next trip with Acme Travel" } }).catch(() => undefined);
+  await patch({ brand: { colors: { primary: "#4f46e5", text: "#111827", bg: "#ffffff" } }, modules: { flights: true, trains: true, planner: false }, seo: { title: "Acme Travel", description: "Acme Travel: travel services are coming soon" } }).catch(() => undefined);
   await kv.quit();
 });
 

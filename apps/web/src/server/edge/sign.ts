@@ -45,9 +45,18 @@ export function stripTenantHeaders(h: Headers): void {
 }
 
 /** Host the client really used. X-Forwarded-Host is honoured only behind a trusted proxy (TRUST_PROXY_HEADERS=1 or Vercel). */
+/** True only when a trusted proxy (Vercel, or TRUST_PROXY_HEADERS=1) sets x-forwarded-* headers. */
+export function trustsProxyHeaders(): boolean {
+  return process.env.TRUST_PROXY_HEADERS === "1" || !!process.env.VERCEL;
+}
+
+/** Raw host header (port kept). x-forwarded-host is honoured only behind a trusted proxy. */
+export function rawRequestHost(h: Headers): string | null {
+  return (trustsProxyHeaders() ? h.get("x-forwarded-host") : null) ?? h.get("host");
+}
+
 export function requestHost(h: Headers): string {
-  const trusted = process.env.TRUST_PROXY_HEADERS === "1" || !!process.env.VERCEL;
-  return hostnameOf((trusted ? h.get("x-forwarded-host") : null) ?? h.get("host"));
+  return hostnameOf(rawRequestHost(h));
 }
 
 export function hostnameOf(hostHeader: string | null | undefined): string {

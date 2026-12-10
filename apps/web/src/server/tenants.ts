@@ -56,7 +56,7 @@ export async function createTenant(actor: AdminActor, input: { name: string; slu
   const base = reqUrl && !env.isProd ? `${reqUrl.protocol}//${subdomain}${reqUrl.port ? `:${reqUrl.port}` : ""}` : originFor(subdomain);
   const url = `${base}/accept-invite?token=${invite.token}`;
   await sendMail(inviteEmail(brandFor(config, subdomain), input.adminEmail, url, "Agency Admin", tenant.id));
-  return { tenant, subdomain, inviteToken: invite.token };
+  return { tenant, subdomain };
 }
 
 export async function getTenantAdmin(id: string) {

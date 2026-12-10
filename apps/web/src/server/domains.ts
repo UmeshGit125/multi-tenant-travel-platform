@@ -122,7 +122,7 @@ export async function pollDomainsOnce(): Promise<{ checked: number; changes: Pol
 
 /** Mock-only: mark a domain as DNS-verified; then run a poll cycle so the status updates immediately. */
 export async function mockVerifyDomain(domain: string) {
-  const mock = mockVercel();
+  const mock = env.isProd ? null : mockVercel();
   if (!mock) throw err.notFound("mock Vercel is not enabled (VERCEL_MODE=real)");
   const d = domain.toLowerCase();
   if (!(await mock.verifyNow(d))) throw err.notFound("domain is not registered with the mock Vercel client");
